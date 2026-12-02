@@ -80,11 +80,11 @@ def generate(root, stage, tool):
         write_json(data/(region+'.json'),rows)
     write_json(data/'status.json',status)
     write_json(data/'index.json',dict(regions=settings['regions'],default_region=settings['default_region'],
-                                      places=places,first=status['first_season'],last=status['last_season']))
+                                      places=places,comparison=settings['comparison'],first=status['first_season'],last=status['last_season']))
     directory=stage/'places'
     directory.mkdir()
     examples=settings['examples']
-    local_pages=['','places/']
+    local_pages=['','places/','compare/']
     for item in examples:
         code=item['code']
         info=places[code]
@@ -100,11 +100,24 @@ def generate(root, stage, tool):
         route='places/'+item['slug']+'/'
         local_pages.append(route)
         body=place_body(item,info,records,settings['regions'][info[1]],status['retrieved_at'])
+        other=next(c for c in settings['comparison'] if c!=code)
+        body += f'<p><a href="../../compare/#a={code}&amp;b={other}">Compare {escape(item["name"])} with another place →</a></p>'
         (dest/'index.html').write_text(page_html(tool,route,title,desc,body,'../../'))
     links=example_links(examples,by_code,'./')
     directory_body=f'<div class="place-cards">{links}</div><h2>Find another survey location</h2><p>Search {status["locations"]:,} DFO location codes in the <a href="../#region=all">coastwide calendar</a>. Region and survey method filters also work across multiple locations.</p>'
     (directory/'index.html').write_text(page_html(tool,'places/','Pacific herring spawning places in BC',
         'Read how spawn timing and survey coverage vary around the British Columbia coast. Each place history links its dated records to the interactive calendar.',directory_body,'../'))
+    compare=stage/'compare'
+    compare.mkdir()
+    a,b=settings['comparison']
+    if a not in places or b not in places or a==b:
+        raise ValueError('Set two distinct comparison location codes in data/settings.json')
+    compare_body=(stage/'comparison.html').read_text()
+    (stage/'comparison.html').unlink()
+    compare_body=compare_body.replace('__A__',escape(places[a][0])).replace('__B__',escape(places[b][0]))
+    compare_body=compare_body.replace('__NA__',format(len(by_code[a]),',')).replace('__NB__',format(len(by_code[b]),','))
+    (compare/'index.html').write_text(page_html(tool,'compare/','Compare Pacific herring spawn timing',
+        'Compare two BC survey locations across the same calendar dates and herring seasons. Select a mark to inspect its source record.',compare_body,'../'))
     root_url='https://coolcode.ca'+tool['url']
     sitemap=''.join('<url><loc>'+escape(root_url+route)+'</loc></url>' for route in local_pages)
     (stage/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+sitemap+'</urlset>')

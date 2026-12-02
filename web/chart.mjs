@@ -1,6 +1,6 @@
 import {COLORS, MONTHS, MONTH_STARTS, monthRange} from "./model.mjs";
 
-export function draw(canvas, marks, range, activeYear, selected) {
+export function draw(canvas, marks, range, activeYear, selected, sharedMonths=null) {
   const width = Math.max(1,canvas.clientWidth), height=canvas.clientHeight;
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   canvas.width = Math.round(width*dpr);
@@ -9,7 +9,7 @@ export function draw(canvas, marks, range, activeYear, selected) {
   ctx.scale(dpr,dpr);
   const l=34, r=16, t=13, b=25;
   const w=width-l-r, h=height-t-b;
-  const [first,last]=monthRange(marks);
+  const [first,last]=sharedMonths ?? monthRange(marks);
   const lo=MONTH_STARTS[first], hi=MONTH_STARTS[last] ?? 366;
   const x=year=>l+(year-range.first)/Math.max(1,range.last-range.first)*w;
   const y=day=>t+(day-lo)/(hi-lo)*h;

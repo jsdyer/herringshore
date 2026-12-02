@@ -1,0 +1,17 @@
+<section class="compare-panel">
+<div class="compare-controls">
+<label>First location<select id="place-a"></select></label>
+<label>Second location<select id="place-b"></select></label>
+<label>Include seasons<select id="period"><option value="all">All reported seasons</option><option value="both">Recorded at both places</option></select></label>
+</div>
+<p id="comparison-status" role="status">The full source has __NA__ records for __A__ and __NB__ for __B__.</p>
+<div class="chart compare-chart">
+<ul class="legend" aria-label="Survey methods"><li class="surface">Surface</li><li class="dive">Dive</li><li class="incomplete">Incomplete</li><li class="unknown">Unspecified</li></ul>
+<section><h2 id="name-a">__A__</h2><p id="caption-a"></p><canvas id="plot-a" aria-labelledby="name-a caption-a"></canvas><p id="months-a"></p></section>
+<section><h2 id="name-b">__B__</h2><p id="caption-b"></p><canvas id="plot-b" aria-labelledby="name-b caption-b"></canvas><p id="months-b"></p></section>
+</div>
+<p class="reading">Both charts use identical dates, year bounds and mark sizes. The month is the recorded start date. The horizontal axis is the DFO season ending year. Matching years means each place has at least one reported spawn in that season. Survey effort can differ within the same season.</p>
+<section><h2>Inspect a source record</h2><label class="comparison-record">Record from either place<select id="compare-record"></select></label><p id="compare-detail" aria-live="polite">Choose a plotted mark or a record from the list.</p></section>
+<noscript><p>Choose the <a href="../places/">place histories</a> to read source examples with JavaScript disabled.</p></noscript>
+<script type="module" src="../compare.mjs"></script>
+</section>

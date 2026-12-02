@@ -11,7 +11,7 @@
 </head>
 <body data-tool-id="{{TOOL_ID}}">
 <a class="skip" href="#main">Skip to explorer</a>
-<header class="head"><a href="https://coolcode.ca/">CoolCode.ca</a><nav><a href="./places/">Place histories</a><a href="#source">Source notes</a></nav></header>
+<header class="head"><a href="https://coolcode.ca/">CoolCode.ca</a><nav><a href="./compare/">Compare places</a><a href="./places/">Place histories</a></nav></header>
 <main id="main">
 <div class="intro"><div><h1>{{TITLE}}</h1><p>{{DESCRIPTION}}</p>{{COMMITMENTS}}</div><div class="stat" aria-label="Dataset coverage"><strong>__COUNT__</strong><span>spawn records · __YEARS__</span></div></div>
 <noscript><p>The interactive chart uses JavaScript. Read the <a href="./places/">place histories and survey records</a> or download the <a href="__CSV__">DFO source CSV</a>.</p></noscript>
@@ -29,6 +29,7 @@
 <p id="chart-note">Each mark locates a recorded start date in a season. Larger marks group more records with the same day and method. Select a mark to read one record.</p>
 </div></section>
 <p id="feedback" role="status">Loading the survey records…</p>
+<p class="compare-call"><a href="./compare/">Compare two places on the same calendar →</a></p>
 <section class="records" aria-labelledby="records-title">
 <div class="records-head"><h2 id="records-title">Survey records</h2><label>Season ending<select id="season"><option value="">All seasons</option></select></label></div>
 <div class="record-grid"><div><div class="table-wrap"><table><caption class="sr">Spawn records matching the selected filters</caption><thead><tr><th>Start date</th><th>Location</th><th>Method</th></tr></thead><tbody id="rows"></tbody></table></div>

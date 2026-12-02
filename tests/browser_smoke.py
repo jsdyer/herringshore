@@ -48,6 +48,19 @@ def main():
                     assert 'Qualicum Beach' in page.locator('h1').inner_text()
                     page.locator('.cta').click()
                     page.wait_for_function("document.querySelector('#scope').textContent.includes('Qualicum Beach')")
+                    page.goto(base+'compare/#a=810&b=260')
+                    page.wait_for_function("document.querySelector('#comparison-status').textContent.includes('seasons have records')")
+                    assert page.locator('#name-a').inner_text()=='Qualicum Beach'
+                    assert page.locator('#name-b').inner_text()=='Big Bay'
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    page.locator('#place-b').select_option('1311')
+                    page.locator('#period').select_option('both')
+                    page.wait_for_function("document.querySelector('#name-b').textContent==='Klaskish Inlt' && document.querySelector('#comparison-status').textContent.includes('seasons have records')")
+                    assert 'seasons=both' in page.url
+                    assert page.locator('#compare-record option').count()>0
+                    page.reload()
+                    page.wait_for_function("document.querySelector('#name-b').textContent==='Klaskish Inlt'")
+                    assert page.locator('#period').input_value()=='both'
                     assert not errors, errors
                     page.close()
                 browser.close()

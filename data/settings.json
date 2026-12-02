@@ -2,11 +2,40 @@
   "source": "https://api-proxy.edh-cde.dfo-mpo.gc.ca/catalogue/records/d892511c-d851-4f85-a0ec-708bc05d2810/attachments/Pacific_herring_spawn_index_data_2026_EN.csv",
   "edition": 2026,
   "default_region": "SoG",
-  "regions": {"SoG": "Strait of Georgia", "WCVI": "West Coast of Vancouver Island", "HG": "Haida Gwaii", "CC": "Central Coast", "PRD": "Prince Rupert District", "A27": "Area 27", "A2W": "Area 2 West", "NA": "Region unassigned"},
+  "regions": {
+    "SoG": "Strait of Georgia",
+    "WCVI": "West Coast of Vancouver Island",
+    "HG": "Haida Gwaii",
+    "CC": "Central Coast",
+    "PRD": "Prince Rupert District",
+    "A27": "Area 27",
+    "A2W": "Area 2 West",
+    "NA": "Region unassigned"
+  },
   "examples": [
-    {"code": 810, "slug": "qualicum-beach", "name": "Qualicum Beach"},
-    {"code": 1311, "slug": "klaskish-inlet", "name": "Klaskish Inlet"},
-    {"code": 260, "slug": "big-bay", "name": "Big Bay"},
-    {"code": 1606, "slug": "poole-inlet", "name": "Poole Inlet"}
+    {
+      "code": 810,
+      "slug": "qualicum-beach",
+      "name": "Qualicum Beach"
+    },
+    {
+      "code": 1311,
+      "slug": "klaskish-inlet",
+      "name": "Klaskish Inlet"
+    },
+    {
+      "code": 260,
+      "slug": "big-bay",
+      "name": "Big Bay"
+    },
+    {
+      "code": 1606,
+      "slug": "poole-inlet",
+      "name": "Poole Inlet"
+    }
+  ],
+  "comparison": [
+    810,
+    260
   ]
 }
