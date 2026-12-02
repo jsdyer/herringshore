@@ -1,0 +1,10 @@
+{
+  "retrieved_at": "2026-12-02",
+  "sha256": "ae75208fc0ec923a98ac5227b394b3a256cdeb7293e8ebe48002ea686f99d263",
+  "source": "https://api-proxy.edh-cde.dfo-mpo.gc.ca/catalogue/records/d892511c-d851-4f85-a0ec-708bc05d2810/attachments/Pacific_herring_spawn_index_data_2026_EN.csv",
+  "edition": 2026,
+  "records": 31460,
+  "locations": 1416,
+  "first_season": 1951,
+  "last_season": 2026
+}

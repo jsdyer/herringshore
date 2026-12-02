@@ -1,16 +1,56 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "herringshore",
+  "title": "Herring Shore",
+  "description": "Explore Pacific herring spawn dates along the British Columbia coast. Pick a place to see when spawning was recorded and how much shoreline each survey covered.",
+  "category": "places",
+  "tags": [
+    "Pacific herring",
+    "spawn surveys",
+    "British Columbia",
+    "Fisheries and Oceans Canada",
+    "Salish Sea",
+    "Haida Gwaii"
+  ],
+  "icon": "map-pin",
+  "url": "/herringshore/",
+  "source": "https://github.com/jsdyer/herringshore",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
-  }
+    "mode": "snapshot",
+    "detail": "Fisheries and Oceans Canada publishes historical Pacific herring spawn records by location, herring season and survey method.",
+    "probes": [
+      {
+        "label": "Data retrieved",
+        "url": "https://coolcode.ca/herringshore/data/status.json",
+        "path": [
+          "retrieved_at"
+        ],
+        "count_at": {
+          "path": [
+            "records"
+          ],
+          "unit": "spawn records"
+        }
+      }
+    ]
+  },
+  "result_directory": {
+    "path": "places/",
+    "title": "Pacific herring spawning places in British Columbia"
+  },
+  "use_cases": [
+    {
+      "path": "places/qualicum-beach/",
+      "title": "Qualicum Beach herring spawn history"
+    },
+    {
+      "path": "places/klaskish-inlet/",
+      "title": "Klaskish Inlet herring spawn history"
+    },
+    {
+      "path": "places/big-bay/",
+      "title": "Big Bay herring spawn history"
+    }
+  ]
 }

@@ -1,40 +1,45 @@
 <!doctype html>
 <html lang="en-CA">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
-  {{VISIT_COUNTER}}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BC Pacific herring spawn dates and shoreline surveys | Herring Shore</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<meta name="theme-color" content="#092f34">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+{{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
-      </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+<a class="skip" href="#main">Skip to explorer</a>
+<header class="head"><a href="https://coolcode.ca/">CoolCode.ca</a><nav><a href="./places/">Place histories</a><a href="#source">Source notes</a></nav></header>
+<main id="main">
+<div class="intro"><div><h1>{{TITLE}}</h1><p>{{DESCRIPTION}}</p>{{COMMITMENTS}}</div><div class="stat" aria-label="Dataset coverage"><strong>__COUNT__</strong><span>spawn records · __YEARS__</span></div></div>
+<noscript><p>The interactive chart uses JavaScript. Read the <a href="./places/">place histories and survey records</a> or download the <a href="__CSV__">DFO source CSV</a>.</p></noscript>
+<section class="workbench" aria-labelledby="calendar">
+<div class="controls">
+<label>Assessment region<select id="region">__REGIONS__</select></label>
+<label>Find a survey location<input type="search" id="place" list="places" autocomplete="off" placeholder="Enter a name or DFO code"><datalist id="places"></datalist></label>
+<label>Survey method<select id="method"><option value="">All methods</option><option value="0">Surface</option><option value="1">Dive</option><option value="2">Incomplete</option><option value="3">Unspecified</option></select></label>
+<button type="button" id="reset">Reset</button>
+</div>
+<div class="chart">
+<div class="chart-head"><div><h2 id="calendar">Spawn calendar</h2><p id="scope" aria-live="polite">__DEFAULT__ · seasons ending __YEARS__</p></div>
+<ul class="legend" aria-label="Survey method legend"><li class="surface">Surface</li><li class="dive">Dive</li><li class="incomplete">Incomplete</li><li class="unknown">Unspecified</li></ul></div>
+<canvas id="plot" aria-describedby="chart-note" aria-label="Spawn start dates by herring season. Equivalent records are available below."></canvas>
+<p id="chart-note">Each mark locates a recorded start date in a season. Larger marks group more records with the same day and method. Select a mark to read one record.</p>
+</div></section>
+<p id="feedback" role="status">Loading the survey records…</p>
+<section class="records" aria-labelledby="records-title">
+<div class="records-head"><h2 id="records-title">Survey records</h2><label>Season ending<select id="season"><option value="">All seasons</option></select></label></div>
+<div class="record-grid"><div><div class="table-wrap"><table><caption class="sr">Spawn records matching the selected filters</caption><thead><tr><th>Start date</th><th>Location</th><th>Method</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="pager"><button id="prev" type="button" disabled>Previous</button><span id="page-label" aria-live="polite"></span><button id="next" type="button" disabled>Next</button></div></div>
+<aside class="detail" aria-labelledby="detail-name"><div class="detail-top"><span>Selected record</span><span id="record-id"></span></div><h3 id="detail-name">Survey dimensions</h3><p id="detail-date"></p>
+<dl id="detail-values"></dl><p id="detail-fine"></p></aside></div>
+</section>
+<section class="histories" aria-labelledby="histories-title"><div class="section-head"><h2 id="histories-title">Place histories</h2><a href="./places/">Browse histories →</a></div>
+<div class="place-cards">__EXAMPLES__</div></section>
+<section class="source" id="source"><h2>Reading the surveys</h2><div><p>DFO assigns records to herring seasons running from July through June. The season label is its ending year. Marks use the published season and start date. Records with a missing start date remain in the list.</p><p>Changes in survey effort, coverage and technique affect the record. An empty part of the calendar means there are no matching dated records. “Incomplete” means DFO received a spawn report with insufficient information to calculate a spawn index.</p><p>Dimensions describe recorded length along the shore and width out from the shore. Coordinates identify a named location. Consult DFO’s source for survey methods, spawn index estimates and their interpretation.</p>
+<p><a href="__CATALOGUE__">DFO Pacific Herring Spawn Index Data</a> · <a href="__CSV__">English CSV, __EDITION__ edition</a> · <a href="__DICT__">DFO field dictionary (Word)</a> · <a href="__LICENCE__">Open Government Licence – Canada</a></p>
+<p>Source retrieved __RETRIEVED__. Location searches and filters run in your browser.</p></div></section>
+</main><footer><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{{SOURCE_URL}}">Source code</a>{{ISSUE_LINK}}</footer>
+</body></html>

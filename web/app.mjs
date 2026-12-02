@@ -1,40 +1,144 @@
-import { cleanLines } from './model.mjs';
-const input = document.querySelector('#input');
-const output = document.querySelector('#output');
-const status = document.querySelector('#status');
-const copy = document.querySelector('#copy');
-function update() {
-  const result = cleanLines(input.value);
-  output.value = result.text;
-  status.textContent = result.count
-    ? `${result.count} unique ${result.count === 1 ? 'line' : 'lines'}. ${result.removed} ${result.removed === 1 ? 'duplicate' : 'duplicates'} removed.`
-    : 'Paste one item per line or restore the example.';
-  copy.disabled = result.count === 0;
+import {METHODS, chartMarks, compareRecords, filterRecords, matchPlaces} from "./model.mjs";
+import {draw,nearest} from "./chart.mjs";
+const $=id=>document.getElementById(id);
+const region=$("region"), place=$("place"), method=$("method"), season=$("season"), plot=$("plot");
+const count=n=>n.toLocaleString("en-CA");
+const formatDate=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"});
+const date=s=>s ? formatDate.format(new Date(s+"T12:00:00Z")) : "Unreported";
+const metres=n=>n==null ? "Unreported" : n.toLocaleString("en-CA",{maximumFractionDigits:2})+" m";
+const make=(tag,text)=>{const el=document.createElement(tag);if(text!=null) el.textContent=text;return el;};
+const addOption=(node,text,value)=>node.add(new Option(text,value));
+const batchSize=7;
+let index, filtered=[], rows=[], marks=[], hits=[], selected=null,page=0,version=0,regionRows=[];
+const cache=new Map();
+async function get(path) {
+  const response=await fetch("./data/"+path+".json");
+  if(!response.ok) throw new Error("Could not load "+path);
+  return response.json();
 }
-input.addEventListener('input', update);
-document.querySelector('#sample').addEventListener('click', () => {
-  input.value = input.defaultValue;
-  update();
-});
-document.querySelector('#clear').addEventListener('click', () => {
-  input.value = '';
-  update();
-  input.focus();
-});
-if (navigator.clipboard && window.isSecureContext) {
-  copy.hidden = false;
-  copy.disabled = true;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(output.value);
-      status.textContent = 'Result copied.';
-    } catch {
-      output.focus();
-      output.select();
-      status.textContent = 'Copy was unavailable. The result is selected so you can copy it manually.';
-    }
+function load(code) {
+  if(!cache.has(code)) cache.set(code,get(code).catch(e=>{cache.delete(code);throw e;}));
+  return cache.get(code);
+}
+function save() {
+  const params=new URLSearchParams();
+  if(region.value!==index.default_region) params.set("region",region.value);
+  if(place.value.trim()) params.set("place",place.value.trim());
+  if(method.value!=="") params.set("method",method.value);
+  if(season.value) params.set("season",season.value);
+  const fragment=params.toString();
+  history.replaceState(null,"",location.pathname+location.search+(fragment?"#"+fragment:""));
+}
+function drawPlot() {
+  if(index) hits=draw(plot,marks,index,season.value,selected);
+}
+function recordDescription() {
+  const detail=$("detail-values");
+  detail.replaceChildren();
+  $("detail-name").textContent=selected ? index.places[selected[0]][0] : "No matching record";
+  $("record-id").textContent="";
+  $("detail-date").textContent="";
+  $("detail-fine").textContent="";
+  if(!selected) return;
+  const [code,year,num,from,to,length,width,m]=selected;
+  const [,area,stat,section,lat,lon]=index.places[code];
+  $("record-id").textContent="DFO "+code+" / "+year+" / "+num;
+  $("detail-date").textContent=date(from)+" · "+METHODS[m]+" survey";
+  for(const [k,v] of [["Start",date(from)],["End",date(to)],["Length along shore",metres(length)],["Width across shore",metres(width)],["Season ending",year],["Area / section",stat+" / "+section]]) {
+    const entry=make("div");entry.append(make("dt",k),make("dd",v));detail.append(entry);
+  }
+  $("detail-fine").textContent=index.regions[area]+(lat!=null && lon!=null ? " · Location point "+lat.toFixed(3)+"°, "+lon.toFixed(3)+"°." : " · Location coordinates unreported.");
+}
+function displayPage() {
+  const tbody=$("rows");
+  tbody.replaceChildren();
+  const start=page*batchSize,end=Math.min(rows.length,start+batchSize);
+  for(const record of rows.slice(start,end)) {
+    const tr=make("tr"),cell=make("td"),button=make("button",date(record[3]));
+    button.type="button";
+    button.setAttribute("aria-label","Inspect "+index.places[record[0]][0]+", "+date(record[3])+", spawn "+record[2]);
+    button.setAttribute("aria-pressed",String(record===selected));
+    if(record===selected) tr.className="selected";
+    button.addEventListener("click",()=>{selected=record;displayPage();drawPlot();tbody.querySelector('button[aria-pressed=true]')?.focus({preventScroll:true});});
+    cell.append(button);tr.append(cell,make("td",index.places[record[0]][0]),make("td",METHODS[record[7]]));tbody.append(tr);
+  }
+  if(!rows.length) {
+    const tr=make("tr"),td=make("td","No records match these filters.");td.colSpan=3;tr.append(td);tbody.append(tr);
+  }
+  $("page-label").textContent=rows.length ? count(start+1)+"–"+count(end)+" of "+count(rows.length) : "0 records";
+  $("prev").disabled=page===0;
+  $("next").disabled=end>=rows.length;
+  recordDescription();
+}
+function chooseSeason(target=null) {
+  rows=season.value ? filtered.filter(r=>r[1]===Number(season.value)) : filtered;
+  selected=target && rows.includes(target) ? target : rows[0] || null;
+  page=selected ? Math.floor(rows.indexOf(selected)/batchSize) : 0;
+  displayPage(); drawPlot();save();
+}
+function updateRecords(wantedYear="") {
+  const codes=matchPlaces(index.places,region.value,place.value.trim());
+  filtered=filterRecords(regionRows,codes,method.value).sort(compareRecords);
+  marks=chartMarks(filtered);
+  const years=[...new Set(filtered.map(r=>r[1]))].sort((a,b)=>b-a);
+  season.replaceChildren(); addOption(season,"All seasons","");
+  for(const year of years) addOption(season,String(year),String(year));
+  season.value=years.includes(Number(wantedYear)) ? wantedYear : "";
+  const missing=filtered.reduce((n,r)=>n+Number(!r[3]),0);
+  const label=index.regions[region.value] || "All BC regions";
+  const placeLabel=codes.size===1 ? index.places[[...codes][0]][0] : place.value.trim();
+  $("scope").textContent=(placeLabel ? placeLabel+" · " : "")+label+" · seasons ending "+index.first+"–"+index.last;
+  $("feedback").textContent=count(filtered.length)+" matching records · "+count(filtered.length-missing)+" dated starts · "+count(missing)+" with unreported start dates.";
+  chooseSeason();
+}
+async function changeRegion(wantedYear="") {
+  const request=++version;
+  regionRows=[];
+  const regions=region.value==="all" ? Object.keys(index.regions) : [region.value];
+  const list=$("places");
+  list.replaceChildren();
+  const names=new Set(Object.values(index.places).filter(p=>regions.includes(p[1])).map(p=>p[0]));
+  for(const name of [...names].sort()) {const o=make("option");o.value=name;list.append(o);}
+  $("feedback").textContent="Loading survey records…";
+  try {
+    const chunks=await Promise.all(regions.map(load));
+    if(request!==version) return;
+    regionRows=chunks.flat();updateRecords(wantedYear);
+  } catch {
+    if(request!==version) return;
+    updateRecords();$("feedback").textContent="Survey data could not load. Refresh the page to retry, or open the place histories below.";
+  }
+}
+function applyLink() {
+  const params=new URLSearchParams(location.hash.slice(1));
+  const r=params.get("region");
+  region.value=r==="all" || Object.hasOwn(index.regions,r) ? r : index.default_region;
+  place.value=params.get("place")||"";
+  method.value=["0","1","2","3"].includes(params.get("method")) ? params.get("method") : "";
+  changeRegion(params.get("season") || "");
+}
+try {
+  index=await get("index");
+  applyLink();
+  region.addEventListener("change",()=>{place.value="";changeRegion();});
+  place.addEventListener("input",()=>updateRecords());
+  method.addEventListener("change",()=>updateRecords(season.value));
+  season.addEventListener("change",()=>chooseSeason());
+  $("reset").addEventListener("click",()=>{region.value=index.default_region;place.value="";method.value="";changeRegion();});
+  for(const [id,step] of [["prev",-1],["next",1]]) $(id).addEventListener("click",()=>{
+    page+=step;selected=rows[page*batchSize];displayPage();drawPlot();
   });
+  plot.addEventListener("click",event=>{
+    const box=plot.getBoundingClientRect(),hit=nearest(hits,event.clientX-box.left,event.clientY-box.top);
+    if(hit) {season.value=String(hit.mark.year);chooseSeason(hit.mark.record);}
+  });
+  plot.addEventListener("pointermove",event=>{
+    const box=plot.getBoundingClientRect(),hit=nearest(hits,event.clientX-box.left,event.clientY-box.top);
+    plot.style.cursor=hit?"pointer":"default";
+    plot.title=hit ? date(hit.mark.record[3])+" · "+METHODS[hit.mark.method]+" · "+count(hit.mark.count)+" record(s)" : "";
+  });
+  new ResizeObserver(drawPlot).observe(plot);
+  window.addEventListener("hashchange",applyLink);
+} catch {
+  $("feedback").textContent="Survey data could not load. Read the place histories below or download the DFO CSV.";
 }
-if (input.value) update();
-// Namespace future preference storage as coolcode:<tool-id>:<key>.
-// Do not persist pasted text or uploads by default.
