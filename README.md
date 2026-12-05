@@ -10,7 +10,7 @@ The calendar opens on the Strait of Georgia. Search a location or select a mark 
 
 ## What the data means
 
-The 2026 English edition of [DFO Pacific Herring Spawn Index Data](https://open.canada.ca/data/en/dataset/d892511c-d851-4f85-a0ec-708bc05d2810) contains 31,460 records at 1,416 DFO location codes for seasons ending 1951–2026. The season starts in July and ends the following June. DFO defines a spawn as a spatially or temporally distinct event within a location. Several spawns can share a day, location and method. The chart groups records at that resolution for display. The record browser keeps every source row, including undated and region-unassigned entries. It preserves the published season even if the calendar date falls outside it.
+Herring Shore uses the English edition of [DFO Pacific Herring Spawn Index Data](https://open.canada.ca/data/en/dataset/d892511c-d851-4f85-a0ec-708bc05d2810). The season starts in July and ends the following June. DFO defines a spawn as a spatially or temporally distinct event within a location. Several spawns can share a day, location and method. The chart groups records at that resolution for display. The record browser keeps every source row, including undated and region-unassigned entries. It preserves the published season even if the calendar date falls outside it.
 
 Location points describe named places. Survey dimensions describe estimated spawn extent; a point with length and width cannot reconstruct shoreline boundaries. Coverage and survey practice change. Counts measure published records. They do not estimate herring abundance or forecast spawning. DFO's source table also provides spawn-index estimates with separate interpretation requirements. The app exposes dates, location and survey dimensions. Abbreviated place names in records follow DFO.
 
@@ -20,10 +20,10 @@ Source and data included under the [Open Government Licence – Canada](https://
 
 Edit [data/settings.json](data/settings.json) to choose another default pair of location codes, choose another default region, or add a featured place by its exact DFO location code, readable name and URL slug. All imported location codes are searchable regardless of the preset list. Build creates a crawlable history, source-linked summary, accessible records table and sitemap entry for each featured place.
 
-For a new DFO annual release, update the reviewed English CSV URL and edition in settings. Run the importer explicitly and review changed record counts, field meanings and region codes. The importer keeps the complete original CSV, including fields unused by the viewer, in a compressed source snapshot. The Git history preserves earlier versions. The normal build is offline. Refreshes are manual.
+DFO publishes annually. The Pages workflow checks the official catalogue each March, June, September and December, retrieves its English CSV, and validates the schema and season coverage before publishing. The retrieval date changes when the CSV is successfully retrieved and validated. The edition changes when DFO publishes a new edition. Run the workflow on demand with `refresh` set to `true`, or run the commands below. To import a specific reviewed release manually, set its English CSV URL and edition in settings and run the importer without `--discover`. The importer keeps the complete original CSV in a compressed source snapshot. The Git history preserves earlier versions. The normal build is offline.
 
 ```sh
-python3 scripts/import_data.py
+python3 scripts/import_data.py --discover
 node --test tests/*.test.mjs
 python3 -m unittest discover -s tests -v
 python3 scripts/build.py

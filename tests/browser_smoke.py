@@ -1,6 +1,7 @@
 """Check the chart, exact record, share link and static pages on desktop and phone."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
 import os
 from pathlib import Path
 import shutil
@@ -15,6 +16,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 def main():
+    record_count = f"{json.loads((ROOT/'dist/data/status.json').read_text())['records']:,}"
     screenshots=ROOT/'browser-checks'
     screenshots.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as folder:
@@ -36,7 +38,7 @@ def main():
                     assert page.locator('#plot').evaluate('c=>c.width > 200')
                     page.screenshot(path=str(screenshots/f'calendar-{width}.png'))
                     page.locator('#region').select_option('all')
-                    page.wait_for_function("document.querySelector('#feedback').textContent.includes('31,460')")
+                    page.wait_for_function("count => document.querySelector('#feedback').textContent.includes(count)", arg=record_count)
                     page.locator('#place').fill('Klaskish Inlet')
                     page.locator('#season').select_option('1951')
                     assert '594 m' in page.locator('#detail-values').inner_text()

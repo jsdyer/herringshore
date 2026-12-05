@@ -19,6 +19,7 @@
   "data_info": {
     "mode": "snapshot",
     "detail": "Fisheries and Oceans Canada publishes historical Pacific herring spawn records by location, herring season and survey method.",
+    "cadence": "Quarterly",
     "probes": [
       {
         "label": "Data retrieved",

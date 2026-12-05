@@ -10,9 +10,10 @@ from math import isfinite
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOGUE = 'https://open.canada.ca/data/en/dataset/d892511c-d851-4f85-a0ec-708bc05d2810'
-DICTIONARY = ('https://api-proxy.edh-cde.dfo-mpo.gc.ca/catalogue/records/'
-              'd892511c-d851-4f85-a0ec-708bc05d2810/attachments/Data_dictionary_EN_FR_Pacific_herring_SID.docx')
+PACKAGE_ID = 'd892511c-d851-4f85-a0ec-708bc05d2810'
+CATALOGUE = f'https://open.canada.ca/data/en/dataset/{PACKAGE_ID}'
+ATTACHMENTS = f'https://api-proxy.edh-cde.dfo-mpo.gc.ca/catalogue/records/{PACKAGE_ID}/attachments/'
+DICTIONARY = ATTACHMENTS + 'Data_dictionary_EN_FR_Pacific_herring_SID.docx'
 LICENSE = 'https://open.canada.ca/en/open-government-licence-canada'
 FIELDS = ('Region Year StatisticalArea Section LocationCode LocationName SpawnNumber StartDate '
           'EndDate Longitude Latitude Length Width Method Surface Macrocystis Understory').split()
@@ -42,6 +43,8 @@ def read_records(raw, settings):
     if source.fieldnames != FIELDS:
         raise ValueError('DFO fields changed; review the CSV and dictionary')
     for record in source:
+        if None in record or None in record.values():
+            raise ValueError(f'Invalid DFO field count on CSV line {source.line_num}')
         region = record['Region']
         method = record['Method']
         if region not in settings['regions'] or method not in METHODS:
@@ -68,9 +71,13 @@ def load_capture(root):
     settings = json.loads((root/'data/settings.json').read_text())
     status = json.loads((root/'data/status.json').read_text())
     raw = gzip.decompress((root/'data/source.csv.gz').read_bytes())
-    if hashlib.sha256(raw).hexdigest() != status['sha256'] or settings['source'] != status['source']:
+    if (hashlib.sha256(raw).hexdigest() != status['sha256'] or settings['source'] != status['source']
+            or settings['edition'] != status['edition']):
         raise ValueError('Snapshot and source manifest differ')
     places, groups = read_records(raw, settings)
     if sum(map(len,groups.values())) != status['records'] or len(places) != status['locations']:
         raise ValueError('Snapshot counts differ')
+    seasons = {record[1] for group in groups.values() for record in group}
+    if (min(seasons), max(seasons)) != (status['first_season'], status['last_season']):
+        raise ValueError('Snapshot season coverage differs')
     return settings, status, places, groups

@@ -7,7 +7,31 @@ import unittest
 from xml.etree import ElementTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 from build import ROOT, build
-from source_data import load_capture
+from import_data import publisher_edition
+from source_data import ATTACHMENTS, PACKAGE_ID, load_capture
+
+
+class PublisherTests(unittest.TestCase):
+    def test_discovers_newer_english_release_among_other_resources(self):
+        attachments = [self.resource(2026), self.resource(2027, 'fr'), self.resource(2027)]
+        self.assertEqual(publisher_edition(self.package(attachments), 2026, 2027), (attachments[-1]['url'], 2027))
+
+    def test_rejects_moved_duplicate_or_older_release(self):
+        older = self.resource(2025)
+        current = self.resource(2026)
+        moved = dict(current, url='https://example.com/'+current['url'].rsplit('/',1)[-1])
+        for resources in ([older], [current, current], [moved]):
+            with self.subTest(resources=resources), self.assertRaises(ValueError):
+                publisher_edition(self.package(resources), 2026, 2026)
+
+    @staticmethod
+    def resource(year, language='en'):
+        return dict(format='CSV', resource_type='dataset', language=[language],
+                    url=ATTACHMENTS+f'Pacific_herring_spawn_index_data_{year}_{language.upper()}.csv')
+
+    @staticmethod
+    def package(resources):
+        return {'success': True, 'result': {'id': PACKAGE_ID, 'organization': {'name':'dfo-mpo'}, 'resources': resources}}
 
 
 class SiteTests(unittest.TestCase):
