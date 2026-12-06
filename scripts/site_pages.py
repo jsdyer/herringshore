@@ -32,7 +32,7 @@ def page_html(tool, route, title, description, body, prefix):
     page = f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} | Herring Shore</title><meta name="description" content="{escape(description,quote=True)}">
-<link rel="stylesheet" href="{prefix}style.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
+<link rel="icon" type="image/svg+xml" href="{prefix}mark.svg"><link rel="stylesheet" href="{prefix}style.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
 <body data-tool-id="{escape(tool['id'])}"><a class="skip" href="#main">Skip to content</a>
 <header class="head"><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{prefix}">Herring Shore explorer</a></header>
 <main class="prose" id="main"><h1>{escape(title)}</h1><p>{escape(description)}</p>
