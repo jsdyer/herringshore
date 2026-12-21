@@ -8,6 +8,18 @@ The calendar opens on the Strait of Georgia. Search a location or select a mark 
 
 [Compare two places](https://coolcode.ca/herringshore/compare/#a=810&b=260) on matching date and season axes. The default compares Qualicum Beach and Big Bay. Select “Recorded at both places” to include only seasons in which each has a source record. Differences in effort can still affect the patterns.
 
+## Inspect and share one survey
+
+Select a calendar mark or start date. When a mark groups multiple records, use the list
+below the plot to move through all locations and spawn numbers at that mark. The matching
+table page and survey dimensions update together. An undated survey remains accessible
+from its table row even though it has no calendar mark.
+
+Use **Inspect survey** and copy **Link to this survey**. It includes the active filters and
+an optional `record` fragment containing the DFO location code, published season and
+spawn number. Older links with filters alone still work. If a name or code has matches
+only outside the current region, **Search all regions** keeps the query in place.
+
 ## What the data means
 
 Herring Shore uses the English edition of [DFO Pacific Herring Spawn Index Data](https://open.canada.ca/data/en/dataset/d892511c-d851-4f85-a0ec-708bc05d2810). The season starts in July and ends the following June. DFO defines a spawn as a spatially or temporally distinct event within a location. Several spawns can share a day, location and method. The chart groups records at that resolution for display. The record browser keeps every source row, including undated and region-unassigned entries. It preserves the published season even if the calendar date falls outside it.

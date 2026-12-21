@@ -16,3 +16,98 @@
 .head>a:last-child:before{width:36px;height:36px}
 .stat{border-left:4px solid #d3a622}
 @media(max-width:700px){.intro{display:block}.intro .stat{display:flex;align-items:baseline;gap:.5rem;margin-top:.55rem;padding-left:.5rem;text-align:left}.stat strong{font-size:1.2rem}.head nav{flex-wrap:wrap}}
+
+/* The shore vignette belongs to the explorer. The text-first histories keep their own headers. */
+[hidden]{display:none!important}
+body:has(.coast){background:#f9f6eb;--line:#c1d3c7;--ink:#0a3941;--muted:#415f61}
+.coast{
+  position:relative;isolation:isolate;display:block;
+  margin:.6rem 0 1rem;background:#f9f6eb;overflow-wrap:anywhere;
+}
+.coast::after{
+  content:"";position:absolute;z-index:-1;inset:0 0 0 42%;
+  background:url("./shore.svg") right center/cover no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 23%);
+  border-radius:0 .85rem .85rem 0;
+}
+.coast>div{width:48%;padding:1.15rem .8rem 1.15rem 0}
+.coast .stat{
+  color:#155659;border:0;padding:0;display:flex;
+  align-items:baseline;gap:.46em;text-align:left;flex-wrap:wrap;margin:0 0 .55rem;
+}
+.coast .stat strong,.coast .stat span{font:700 .78rem/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.coast .stat strong{color:#974009}
+.coast h1{font-size:clamp(2.2rem,6vw,5.3rem);font-style:italic;letter-spacing:-.065em}
+.coast h1:before{display:none}
+.coast>div:first-child>p:first-of-type{font-size:1rem;max-width:49ch}
+.coast [data-coolcode-commitments]{margin-top:.65rem}
+.workbench .controls{
+  padding:1rem 0;margin:0;border-top:1px solid #9cb5ac;
+  grid-template-columns:1.2fr 1.4fr 1fr auto
+}
+.controls input,.controls select,.controls button{min-height:44px;background:#fffef7;font-size:1rem}
+.controls label{color:#204b4c;font-size:.85rem}
+.controls #reset,.widen button{background:#155d60;color:white;border:1px solid #155d60;font-weight:630}
+.controls #reset:hover,.widen button:hover{background:#09424a}
+.widen{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;margin-bottom:1rem;font-weight:650}
+.workbench .chart{background:#0a343b}
+.workbench .chart h2{font-size:clamp(1.7rem,2.7vw,2.3rem)}
+.workbench .chart-head p,.workbench #chart-note{color:#daeee5}
+.workbench #chart-note{font-size:.88rem}
+.selection{
+  display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1.2rem;
+  margin-top:1rem;padding-top:1rem;border-top:1px solid #4f7777;
+}
+.selection p{font-weight:650;color:#baf0da;font-size:.93rem;flex:1 1 14rem}
+.selection button{color:#092f34;background:#ffd18d;border:1px solid #ffd18d;font-weight:650}
+.selection button:hover{background:#ffdfaa}
+.selection label{min-width:0;max-width:100%;font-size:.86rem}
+.selection :focus-visible{outline-color:#ffdb84}
+#at-mark{font-size:1rem;font-weight:500;width:100%}
+.record-actions{display:flex;gap:.5rem 1rem;align-items:center;flex-wrap:wrap;margin-top:1rem;font-size:.91rem}
+.record-actions button,.records .pager button{background:#fffef7;min-height:42px;font-weight:600}
+.records-head select{min-height:44px;font-size:1rem}
+#rows button{min-height:39px;scroll-margin-block:4rem}
+.records .detail{scroll-margin-block:1.2rem;background:#e2efe6}
+#detail-name{font-size:1.9rem;scroll-margin-top:4rem}
+#detail-values dt,#detail-values dd{font-size:.91rem}
+#detail-fine{overflow-wrap:anywhere}
+#feedback,.compare-call{font-size:.93rem}
+@media(max-width:56rem){
+  .coast::after{inset:0 0 0 47%;background-size:auto 100%;background-position:58% center}
+  .coast>div{width:52%}
+  .workbench .controls{grid-template-columns:1.3fr 1.2fr 1fr auto;gap:.6rem}
+}
+@media(max-width:44rem){
+  .coast{margin:.6rem 0;--art-height:clamp(6.4rem,21vw,9rem)}
+  .coast::after{inset:0 0 auto 53%;height:var(--art-height);background-size:cover;background-position:62% 50%}
+  .coast>div{width:auto;padding:.5rem 0}
+  .coast>div:before{content:"";float:right;width:47%;height:var(--art-height)}
+  .coast .stat{display:block;width:53%;margin:0}
+  .coast .stat strong,.coast .stat span{font-size:.69rem;letter-spacing:.03em}
+  .coast .stat span{margin-left:.35em}
+  .coast h1{font-size:clamp(1.66rem,7.4vw,3.1rem);max-width:58%;margin-top:.4rem}
+  .coast>div:first-child>p:first-of-type{clear:right;margin:0;padding-top:.25rem;max-width:none;font-size:.94rem}
+  .workbench .controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;padding:.75rem 0;gap:.55rem}
+  .workbench .controls label:nth-child(1){grid-column:1 / 3;grid-row:1}
+  .workbench .controls label:nth-child(2){grid-column:1 / 3;grid-row:2}
+  .workbench .controls label:nth-child(3){grid-column:3;grid-row:1}
+  .workbench .controls button{grid-column:3;grid-row:2;justify-self:stretch}
+  .controls select,.controls input{font-size:1rem;padding:.5rem}
+  .controls label{font-size:.8rem}
+  .selection{align-items:stretch;flex-direction:column}
+  .selection p{flex:auto}
+  .selection button{align-self:start}
+  .pager{flex-wrap:wrap;gap:.5rem}
+  .records .detail{padding:1rem}
+  #rows td:nth-child(2){overflow-wrap:anywhere}
+}
+@media(max-width:26rem){
+  .coast .stat{line-height:1.05}
+  .coast .stat span,.coast .stat strong{font-size:.63rem}
+  .controls select{font-size:clamp(.86rem,4vw,1rem);padding-inline:.35rem}
+  .workbench .controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(7.3rem,39%)}
+  .workbench .controls label:nth-child(3){font-size:.78rem}
+  .records .pager button{padding:4px 6px;font-size:.77rem}
+  #page-label{font-size:.76rem}
+}

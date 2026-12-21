@@ -37,6 +37,25 @@ def main():
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                     assert page.locator('#plot').evaluate('c=>c.width > 200')
                     page.screenshot(path=str(screenshots/f'calendar-{width}.png'))
+                    page.goto(base+"#season=2026&record=1680-2026-1")
+                    page.wait_for_function("document.querySelector('#record-id').textContent.includes('1680 / 2026 / 1')")
+                    assert page.locator("#at-mark option").count() > 1
+                    page.locator("#at-mark").select_option("1679-2026-1")
+                    assert "Parksville Bay" in page.inner_text("#detail-name")
+                    assert "record=1679-2026-1" in page.url
+                    assert page.locator("#record-link").evaluate("a=>a.href") == page.url
+                    page.reload()
+                    page.wait_for_function("document.querySelector('#detail-name').textContent.includes('Parksville Bay')")
+                    page.locator("#open-record").click()
+                    assert page.locator("#detail-name").evaluate("e=>document.activeElement===e")
+                    page.locator("#back-row").click()
+                    assert page.locator('#rows button[aria-pressed=true]').evaluate("e=>document.activeElement===e")
+                    page.locator("#place").fill("1311")
+                    assert page.locator("#widen").is_visible()
+                    page.locator("#all-regions").click()
+                    page.wait_for_function("document.querySelector('#detail-name').textContent.includes('Klaskish')")
+                    assert page.locator("#place").input_value()=="1311"
+                    page.locator("#place").fill("")
                     page.locator('#region').select_option('all')
                     page.wait_for_function("count => document.querySelector('#feedback').textContent.includes(count)", arg=record_count)
                     page.locator('#place').fill('Klaskish Inlet')

@@ -38,12 +38,23 @@ export function compareRecords(a,b) {
   return (b[3] || "").localeCompare(a[3] || "") || b[1]-a[1] || a[0]-b[0] || a[2]-b[2];
 }
 
+// DFO identifies a spawn by location code, published season and spawn number.
+export const recordKey=r=>r.slice(0,3).join("-");
+function markKey(r) {
+  return [r[1],dayInSeason(r[3]),r[7]].join("-");
+}
+export function recordsAtMark(records,selected) {
+  if (!selected?.[3]) return [];
+  const key=markKey(selected);
+  return records.filter(r=>r[3] && r[1]===selected[1] && r[7]===selected[7] && markKey(r)===key);
+}
+
 export function chartMarks(records) {
   const groups = new Map();
   for (const r of records) {
     if (!r[3]) continue;
     const day = dayInSeason(r[3]);
-    const key = [r[1],day,r[7]].join("-");
+    const key = markKey(r);
     const saved = groups.get(key);
     if (saved) saved.count++;
     else groups.set(key,{year:r[1],day,method:r[7],count:1,record:r});
