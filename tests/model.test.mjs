@@ -25,3 +25,21 @@ test("survey references and grouped starts preserve DFO spawn numbers",()=>{
   assert.deepEqual(recordsAtMark([...rows,sameDay,anotherMethod],rows[1]),[rows[0],rows[1],sameDay]);
   assert.deepEqual(recordsAtMark(rows,rows[2]),[]);
 });
+
+import {elapsedDays,pairKey,rulerMeasure} from "../web/model.mjs";
+test("shared zero scales, full precision and exact pair identity",()=>{
+  const a=[1400,2010,1,"2010-03-28","2010-04-06",350,5.125,1];
+  const b=[1400,2011,2,"2011-03-28","2011-03-28",350,20.5,1];
+  assert.equal(pairKey([a,b]),"1400-2010-1.1400-2011-2");
+  assert.deepEqual(rulerMeasure([a,b],"width"),[{value:5.125,percent:25},{value:20.5,percent:100}]);
+  assert.deepEqual(rulerMeasure([a,b],"length").map(m=>m.percent),[100,100]);
+  assert.deepEqual(rulerMeasure([a,b],"days"),[{value:9,percent:100},{value:0,percent:0}]);
+});
+test("missing, reversed and same-day ends stay distinct",()=>{
+  const row=[123,2016,1,"2016-02-28",null,50,15,1];
+  const dated=end=>[...row.slice(0,4),end,...row.slice(5)];
+  assert.equal(elapsedDays(row),null);
+  assert.equal(elapsedDays(dated("2016-02-27")),null);
+  assert.equal(elapsedDays(dated("2016-03-01")),2);
+  assert.deepEqual(rulerMeasure([row,dated("2016-02-28")],"days"),[{value:null,percent:0},{value:0,percent:0}]);
+});

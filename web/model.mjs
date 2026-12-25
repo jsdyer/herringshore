@@ -70,3 +70,15 @@ export function monthRange(marks) {
   const first=index(lo), last=index(hi);
   return [first, Math.min(12,last+1)];
 }
+
+export const pairKey=pair=>pair.map(recordKey).join(".");
+export function elapsedDays(row) {
+  if (!row[3] || !row[4]) return null;
+  const days=(Date.parse(row[4])-Date.parse(row[3]))/dayMs;
+  return days>=0 ? days : null;
+}
+export function rulerMeasure(pair,axis) {
+  const values=pair.map(r=>axis==="days" ? elapsedDays(r) : r[axis==="width" ? 6 : 5]);
+  const max=Math.max(...values.filter(v=>v!==null),0);
+  return values.map(value=>({value,percent:value && max ? 100*value/max : 0}));
+}

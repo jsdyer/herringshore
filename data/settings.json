@@ -1,6 +1,7 @@
 {
   "source": "https://api-proxy.edh-cde.dfo-mpo.gc.ca/catalogue/records/d892511c-d851-4f85-a0ec-708bc05d2810/attachments/Pacific_herring_spawn_index_data_2026_EN.csv",
   "edition": 2026,
+  "default_pair": "1558-2015-1.1558-2022-1",
   "default_region": "SoG",
   "regions": {
     "SoG": "Strait of Georgia",

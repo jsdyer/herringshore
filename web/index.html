@@ -11,7 +11,7 @@
 </head>
 <body data-tool-id="{{TOOL_ID}}">
 <a class="skip" href="#main">Skip to explorer</a>
-<header class="head"><a href="https://coolcode.ca/">CoolCode.ca</a><nav><a href="./compare/">Compare places</a><a href="./places/">Place histories</a></nav></header>
+<header class="head"><a href="https://coolcode.ca/">CoolCode.ca</a><nav><a id="find-surveys" href="#filters" aria-label="Search survey records">Search</a><a href="./compare/">Compare places</a><a href="./places/">Place histories</a></nav></header>
 <main id="main">
 <div class="intro coast">
   <div>
@@ -21,8 +21,44 @@
   </div>
 </div>
 <noscript><p>The interactive chart uses JavaScript. Read the <a href="./places/">place histories and survey records</a> or download the <a href="__CSV__">DFO source CSV</a>.</p></noscript>
+<section id="ruler" aria-labelledby="pair-name" hidden>
+  <div class="match-story">
+    <p class="ruler-tag" id="pair-region"></p>
+    <h2 id="pair-name"></h2>
+    <p id="pair-start"></p>
+    <div class="match-switch" role="group" aria-label="What to compare">
+      <button type="button" id="along">Along shore</button>
+      <button type="button" id="across">Across shore</button>
+      <button type="button" id="elapsed">End dates</button>
+    </div>
+  </div>
+  <div class="match-plot">
+    <div id="ruler-lines"></div>
+    <p id="pair-takeaway" aria-live="polite"></p>
+    <p class="ruler-note">Select a year to inspect the survey. These measurements describe a patch of spawn. They can’t tell us how many herring laid the eggs.</p>
+  </div>
+  <div class="match-more">
+    <label><span id="match-count">Choose a pair</span><select id="match-list"></select></label>
+    <button type="button" id="match-next">Next pair →</button>
+    <button type="button" id="match-tie">Find a matching width</button>
+    <a id="pair-link">Link to this pair</a>
+  </div>
+  <p class="ruler-note" id="pair-missing" role="status" hidden>The linked pair isn’t available in this edition. Showing the opening example.</p>
+  <details class="match-source">
+    <summary>Check the two records · DFO __EDITION__</summary>
+    <p id="pair-keys"></p>
+    <p>In the <a href="__CSV__">DFO English CSV</a> (retrieved __RETRIEVED__), match LocationCode / Year / SpawnNumber.
+    Compare StartDate, EndDate, Length and Width. <a href="__DICT__">Field dictionary (Word)</a>.</p>
+    <p>This coastwide comparison is independent of the calendar filters. Each pair matches two dive records at one location
+    in different seasons with the same start month and day and identical length alongshore.
+    Both dimensions must be positive and both starts must fall within the published July–June season.
+    A record can appear in several pairs. Width runs perpendicular to the shore.
+    Width ratios use the larger value divided by the smaller before rounding. Each view rescales both bars together from zero.
+    End dates show elapsed calendar days, so a same-day end gives zero. Survey coverage and methods can change.</p>
+  </details>
+</section>
 <section class="workbench" aria-labelledby="calendar">
-<div class="controls">
+<div class="controls" id="filters">
 <label>Assessment region<select id="region">__REGIONS__</select></label>
 <label>Find a survey location<input type="search" id="place" list="places" autocomplete="off" placeholder="Name or DFO code"><datalist id="places"></datalist></label>
 <label>Survey method<select id="method"><option value="">All methods</option><option value="0">Surface</option><option value="1">Dive</option><option value="2">Incomplete</option><option value="3">Unspecified</option></select></label>
@@ -55,6 +91,7 @@
 <dl id="detail-values"></dl><p id="detail-fine"></p>
 <div class="record-actions" id="record-actions" hidden>
   <a id="record-link">Link to this survey</a>
+  <button id="back-pair" type="button" hidden>Return to the pair</button>
   <button id="back-row" type="button">Return to row</button>
 </div></aside></div>
 </section>

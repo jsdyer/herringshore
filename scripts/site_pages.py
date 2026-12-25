@@ -1,5 +1,6 @@
 """Build source-backed place histories and the offline application data."""
-from collections import Counter
+from collections import Counter, defaultdict
+from itertools import combinations
 from datetime import date
 from html import escape
 import json
@@ -69,6 +70,26 @@ def place_body(example, info, records, region, retrieved):
 <p>Source retrieved {escape(retrieved)}. <a href="{CATALOGUE}">DFO Pacific Herring Spawn Index Data</a> · <a href="{LICENSE}">Open Government Licence – Canada</a> · <a href="../">More place histories</a></p>'''
 
 
+def dive_pairs(by_code):
+    """Pair individual spawns, keeping all ties and the original numeric precision."""
+    matches = []
+    for code in sorted(by_code):
+        groups = defaultdict(list)
+        for row in by_code[code]:
+            _, year, _, start, _, length, width, method = row
+            if METHODS[method] != 'Dive' or not start or (length or 0) <= 0 or (width or 0) <= 0:
+                continue
+            # A few start dates recur against an earlier, incompatible DFO season.
+            # Leave those records in the calendar without treating them as two years.
+            if f'{year-1}-07-01' <= start <= f'{year}-06-30':
+                groups[start[5:], length].append(row)
+        for key in sorted(groups):
+            for a, b in combinations(sorted(groups[key]), 2):
+                if a[1] != b[1]:
+                    matches.append([a, b])
+    return matches
+
+
 def generate(root, stage, tool):
     settings,status,places,groups=load_capture(root)
     by_code={}
@@ -80,6 +101,7 @@ def generate(root, stage, tool):
         write_json(data/(region+'.json'),rows)
     write_json(data/'status.json',status)
     write_json(data/'index.json',dict(regions=settings['regions'],default_region=settings['default_region'],
+                                      pairs=dive_pairs(by_code),default_pair=settings.get('default_pair'),
                                       places=places,comparison=settings['comparison'],first=status['first_season'],last=status['last_season']))
     directory=stage/'places'
     directory.mkdir()

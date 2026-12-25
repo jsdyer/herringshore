@@ -27,7 +27,7 @@ def main():
             with sync_playwright() as p:
                 browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE') or None)
                 base=f'http://127.0.0.1:{server.server_port}/herringshore/'
-                for width,height in [(1280,850),(375,800)]:
+                for width,height in [(1280,850),(375,800),(320,740)]:
                     page=browser.new_page(viewport={'width':width,'height':height})
                     errors=[]
                     page.on('pageerror',lambda err: errors.append(str(err)))
@@ -37,6 +37,38 @@ def main():
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                     assert page.locator('#plot').evaluate('c=>c.width > 200')
                     page.screenshot(path=str(screenshots/f'calendar-{width}.png'))
+                    assert page.inner_text("#pair-name") == "Willemar Bluff"
+                    assert page.inner_text("#ruler-lines").count("3,375 m")==2
+                    page.click("#across")
+                    assert "4.9 times as wide" in page.inner_text("#pair-takeaway")
+                    assert "69.9 m" in page.inner_text("#ruler-lines")
+                    assert "343.6 m" in page.inner_text("#ruler-lines")
+                    pair_url=base+"#pair=1558-2015-1.1558-2022-1&axis=width"
+                    assert page.url==pair_url
+                    assert page.locator("#pair-link").evaluate("a=>a.href")==pair_url
+                    page.reload()
+                    page.wait_for_selector('#across[aria-pressed="true"]')
+                    page.locator(".match-source summary").click()
+                    assert "1558 / 2022 / 1" in page.inner_text("#pair-keys")
+                    assert page.locator(".match-source a").first.get_attribute("href").endswith("_EN.csv")
+                    page.locator("#ruler-lines a").last.click()
+                    page.wait_for_function("document.querySelector('#record-id').textContent.includes('1558 / 2022 / 1')")
+                    assert "343.56 m" in page.inner_text("#detail-values")
+                    page.click("#back-pair")
+                    assert page.evaluate("document.activeElement.closest('#ruler-lines')!==null")
+                    page.click("#match-tie")
+                    assert "Gunboat Pass" in page.inner_text("#pair-name")
+                    page.click("#elapsed")
+                    assert "9 days" in page.inner_text("#ruler-lines")
+                    assert "0 days" in page.inner_text("#ruler-lines")
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    page.click("#match-next")
+                    assert "Gunboat Pass" != page.inner_text("#pair-name")
+                    page.select_option("#match-list","1680-2017-1.1680-2019-1")
+                    page.click("#across")
+                    assert "405.8 m" in page.inner_text("#ruler-lines")
+                    page.locator("#find-surveys").click()
+                    assert page.evaluate("document.activeElement.id==='place'")
                     page.goto(base+"#season=2026&record=1680-2026-1")
                     page.wait_for_function("document.querySelector('#record-id').textContent.includes('1680 / 2026 / 1')")
                     assert page.locator("#at-mark option").count() > 1

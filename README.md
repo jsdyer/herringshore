@@ -3,8 +3,23 @@
 [Open Herring Shore](https://coolcode.ca/herringshore/) to explore recorded Pacific herring spawning along the British Columbia coast. The calendar places reported start dates against DFO herring seasons. Pick a mark to inspect its record, or search by location name or numeric DFO code. Each result lists the reported length along shore and width across shore in metres. The chart and record browser work entirely with static files.
 
 <!-- coolcode:guide -->
-The calendar opens on the Strait of Georgia. Search a location or select a mark to see its original survey method, dates and shoreline dimensions. Records without start dates remain in the table.
+At Willemar Bluff, two herring spawns began on March 3 and stretched 3,375 m along the shore. Choose “Across shore” to compare 69.9 m in 2015 with 343.6 m in 2022. Select “Find a matching width” to visit Gunboat Pass. Try “End dates” there, then select either year to inspect its survey.
 <!-- /coolcode:guide -->
+
+## What happens when you turn the ruler?
+
+[Willemar Bluff on March 3](https://coolcode.ca/herringshore/#pair=1558-2015-1.1558-2022-1&axis=width) has two dive records with the same alongshore length. The recorded patch in 2022 was about **4.9 times as wide** as in 2015. [Gunboat Pass on March 28](https://coolcode.ca/herringshore/#pair=454-2010-5.454-2011-1&axis=days) matches in both directions. Check the end dates.
+
+| DFO location / season / spawn number | Start | End | Length | Width |
+| --- | --- | --- | ---: | ---: |
+| [1558 / 2015 / 1](https://coolcode.ca/herringshore/#place=1558&record=1558-2015-1) | March 3, 2015 | March 4 | 3,375 m | 69.9 m |
+| [1558 / 2022 / 1](https://coolcode.ca/herringshore/#place=1558&record=1558-2022-1) | March 3, 2022 | March 6 | 3,375 m | 343.6 m |
+| [454 / 2010 / 5](https://coolcode.ca/herringshore/#region=CC&place=454&record=454-2010-5) | March 28, 2010 | April 6 | 350 m | 4 m |
+| [454 / 2011 / 1](https://coolcode.ca/herringshore/#region=CC&place=454&record=454-2011-1) | March 28, 2011 | March 28 | 350 m | 4 m |
+
+In the [2026 English CSV](https://api-proxy.edh-cde.dfo-mpo.gc.ca/catalogue/records/d892511c-d851-4f85-a0ec-708bc05d2810/attachments/Pacific_herring_spawn_index_data_2026_EN.csv) retrieved December 10, 2026, 125 pairs at 78 locations pass these checks. Match individual Dive records in different seasons on LocationCode, StartDate month and day, and exact Length. Require positive Length and Width and a start date in the published July–June season. Keep every combination, including ties. One record can belong to multiple pairs. Gunboat Pass is the only pair with equal Width in this selection. The calendar still includes records outside these criteria.
+
+The ruler starts at zero and rescales for each comparison. Width runs perpendicular to the shore. The displayed ratio divides the greater width by the smaller using source precision before rounding to one decimal. End dates compare elapsed calendar days from StartDate to EndDate, with zero days for the same date and gaps left unfilled. These measurements cannot tell us how many fish spawned or where the exact boundaries lay. Select a year for its record, or use **Link to this pair** to share just the ruler view. The coastwide list works independently of calendar filters.
 
 [Compare two places](https://coolcode.ca/herringshore/compare/#a=810&b=260) on matching date and season axes. The default compares Qualicum Beach and Big Bay. Select “Recorded at both places” to include only seasons in which each has a source record. Differences in effort can still affect the patterns.
 
@@ -30,7 +45,7 @@ Source and data included under the [Open Government Licence – Canada](https://
 
 ## Expand or customize
 
-Edit [data/settings.json](data/settings.json) to choose another default pair of location codes, choose another default region, or add a featured place by its exact DFO location code, readable name and URL slug. All imported location codes are searchable regardless of the preset list. Build creates a crawlable history, source-linked summary, accessible records table and sitemap entry for each featured place.
+Set `default_pair` in [data/settings.json](data/settings.json) to the two record keys from a ruler link, earlier season first, separated by a dot. Build regenerates all eligible pairs from the current capture. If the preset disappears, the first match by location name opens instead. In the same file, edit `comparison` to choose another default pair of location codes, choose another default region, or add a featured place by its exact DFO location code, readable name and URL slug. All imported location codes are searchable regardless of the preset list. Build creates a crawlable history, source-linked summary, accessible records table and sitemap entry for each featured place.
 
 DFO publishes annually. The Pages workflow checks the official catalogue each March, June, September and December, retrieves its English CSV, and validates the schema and season coverage before publishing. The retrieval date changes when the CSV is successfully retrieved and validated. The edition changes when DFO publishes a new edition. Run the workflow on demand with `refresh` set to `true`, or run the commands below. To import a specific reviewed release manually, set its English CSV URL and edition in settings and run the importer without `--discover`. The importer keeps the complete original CSV in a compressed source snapshot. The Git history preserves earlier versions. The normal build is offline.
 

@@ -1,4 +1,5 @@
 import {METHODS, chartMarks, compareRecords, filterRecords, matchPlaces, recordKey, recordsAtMark} from "./model.mjs";
+import {mountRuler} from "./ruler.mjs";
 import {draw,nearest} from "./chart.mjs";
 const $=id=>document.getElementById(id);
 const region=$("region"), place=$("place"), method=$("method"), season=$("season"), plot=$("plot");
@@ -9,7 +10,7 @@ const metres=n=>n==null ? "Unreported" : n.toLocaleString("en-CA",{maximumFracti
 const make=(tag,text)=>{const el=document.createElement(tag);if(text!=null) el.textContent=text;return el;};
 const addOption=(node,text,value)=>node.add(new Option(text,value));
 const batchSize=7;
-let index, filtered=[], rows=[], marks=[], hits=[], selected=null,page=0,version=0,regionRows=[];
+let index, ruler, filtered=[], rows=[], marks=[], hits=[], selected=null,page=0,version=0,regionRows=[];
 const cache=new Map();
 async function get(path) {
   const response=await fetch("./data/"+path+".json");
@@ -27,6 +28,7 @@ function address(target) {
   if(method.value!=="") params.set("method",method.value);
   if(season.value) params.set("season",season.value);
   if(target) params.set("record",recordKey(target));
+  ruler?.append(params);
   const fragment=params.toString();
   return location.pathname+location.search+(fragment?"#"+fragment:"");
 }
@@ -45,6 +47,7 @@ function showSelection() {
     return;
   }
   $("record-link").href=address(selected);
+  $("back-pair").hidden=!ruler?.contains(selected);
   const [code,year,num,from]=selected;
   $("selected-start").textContent=index.places[code][0]+" · "+(from?date(from):"Start unreported")+
     " · "+METHODS[selected[7]]+" · DFO "+code+" / "+year+" / "+num;
@@ -148,17 +151,32 @@ async function changeRegion(wantedYear="",wantedRecord="") {
     updateRecords();$("feedback").textContent="Survey data could not load. Refresh the page to retry, or open the place histories below.";
   }
 }
-function applyLink() {
+async function applyLink() {
   const params=new URLSearchParams(location.hash.slice(1));
   const r=params.get("region");
   region.value=r==="all" || Object.hasOwn(index.regions,r) ? r : index.default_region;
   place.value=params.get("place")||"";
   method.value=["0","1","2","3"].includes(params.get("method")) ? params.get("method") : "";
-  changeRegion(params.get("season") || "",params.get("record") || "");
+  const inspectPair=ruler?.restore(params);
+  await changeRegion(params.get("season") || "",params.get("record") || "");
+  if(inspectPair && selected && recordKey(selected)===params.get("record")) inspect();
 }
 try {
   index=await get("index");
+  ruler=mountRuler(index,showSelection);
   applyLink();
+  $("find-surveys").addEventListener("click",event=>{
+    event.preventDefault();
+    place.focus({preventScroll:true});
+    $("filters").scrollIntoView({block:"start"});
+  });
+  $("ruler-lines").addEventListener("click",event=>{
+    const link=event.target.closest("a");
+    if(link?.hash===location.hash && selected && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      inspect();
+    }
+  });
   $("all-regions").addEventListener("click",()=>{
     region.value="all";changeRegion();place.focus();
   });
@@ -167,6 +185,10 @@ try {
     if(target) chooseSeason(target);
   });
   $("open-record").addEventListener("click",inspect);
+  $("back-pair").addEventListener("click",()=>{
+    $("ruler").scrollIntoView({block:"start"});
+    $("ruler-lines").querySelector('a[href*="record='+recordKey(selected)+'&"]')?.focus({preventScroll:true});
+  });
   $("back-row").addEventListener("click",()=>$("rows").querySelector('button[aria-pressed=true]')?.focus());
   region.addEventListener("change",()=>{place.value="";changeRegion();});
   place.addEventListener("input",()=>updateRecords());

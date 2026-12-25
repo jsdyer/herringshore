@@ -7,6 +7,7 @@ import unittest
 from xml.etree import ElementTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 from build import ROOT, build
+from site_pages import dive_pairs
 from import_data import publisher_edition
 from source_data import ATTACHMENTS, PACKAGE_ID, load_capture
 
@@ -32,6 +33,27 @@ class PublisherTests(unittest.TestCase):
     @staticmethod
     def package(resources):
         return {'success': True, 'result': {'id': PACKAGE_ID, 'organization': {'name':'dfo-mpo'}, 'resources': resources}}
+
+
+class PairTests(unittest.TestCase):
+    def test_pairing_keeps_every_spawn_but_rejects_incompatible_seasons(self):
+        a = [9999, 2013, 1, '2013-03-15', None, 400, 70, 1]
+        b = [9999, 2014, 1, '2014-03-15', None, 400, 5, 1]
+        c = [9999, 2014, 2, '2014-03-15', None, 400, 70, 1]
+        rows = [a, b, c]
+        for i, value in [(1, 2012), (3, None), (3, '2013-03-14'), (5, 400.001),
+                         (5, None), (6, 0), (6, None), (7, 0)]:
+            other = a.copy()
+            other[i] = value
+            rows.append(other)
+        expected = [[a, b], [a, c]]
+        self.assertEqual(dive_pairs({9999: rows}), expected)
+        self.assertEqual(dive_pairs({9999: rows[::-1]}), expected)
+
+    def test_summer_start_uses_the_next_season_label(self):
+        a = [9999, 2000, 1, '1999-07-01', None, 300, 1, 1]
+        b = [9999, 2001, 1, '2000-07-01', None, 300, 2, 1]
+        self.assertEqual(dive_pairs({9999: [a, b]}), [[a, b]])
 
 
 class SiteTests(unittest.TestCase):
@@ -65,6 +87,12 @@ class SiteTests(unittest.TestCase):
             page=(site/rel/'index.html').read_text()
             self.assertIn('rel="canonical" href="'+url+'"',page)
             self.assertNotIn('{{',page)
+        index = json.loads((site/'data/index.json').read_text())
+        matched = {'.'.join('-'.join(map(str, r[:3])) for r in pair): pair for pair in index['pairs']}
+        selected = matched['1558-2015-1.1558-2022-1']
+        self.assertEqual([r[5] for r in selected], [3375, 3375])
+        self.assertEqual([round(r[6], 1) for r in selected], [69.9, 343.6])
+        self.assertEqual([r[6] for r in matched['454-2010-5.454-2011-1']], [4, 4])
         self.assertIn('Wakeman Sound',(site/'places/wakeman-sound/index.html').read_text())
         self.assertIn('18 Feb 1951',(site/'places/klaskish-inlet/index.html').read_text())
         self.assertIn('"creator"',(site/'index.html').read_text())
